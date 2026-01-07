@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    ports:
+      - "4002:4002"
+    volumes:
+      - .:/app
+      - /app/dps
+      - /app/_build
+    command: tail -f /dev/null
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=echo://postgres:postgres@db/elixir_website
+      - MIX_ENV=dev
+      - PORT=4002
+    stdin_open: true
+    tty: true
+
+  db:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=elixir_website
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data: 
